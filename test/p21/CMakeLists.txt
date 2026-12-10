@@ -176,6 +176,19 @@ add_test(test_truncated_header ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/p21read_sdai_${
 set_tests_properties(test_truncated_header PROPERTIES DEPENDS build_cpp_sdai_${mid} LABELS exchange_file WILL_FAIL TRUE
   TIMEOUT 60)
 
+#a REAL with more digits than any fixed buffer is read like any other
+set(digits_70 "")
+foreach(i RANGE 69)
+  set(digits_70 "${digits_70}1")
+endforeach(i RANGE 69)
+set(digits_4096 "1")
+foreach(i RANGE 11)
+  set(digits_4096 "${digits_4096}${digits_4096}")
+endforeach(i RANGE 11)
+INSTANCE_TEST(${mid} PASS "BB(.BEE.,${digits_70}.0);"        )
+INSTANCE_TEST(${mid} PASS "BB(.BEE.,${digits_4096}.0);"      )
+INSTANCE_TEST(${mid} PASS "BB(.BEE.,1.${digits_4096});"      )
+
 SCHEMA_CMLIST(${SC_SOURCE_DIR}/test/unitary_schemas/select_segfault_2.exp)
 add_test( test_select_segfault_2 ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/p21read_sdai_select_segfault_2
                                ${CMAKE_CURRENT_SOURCE_DIR}/select_segfault_2.stp )
